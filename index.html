@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetLab MQ — Fiber Optic &amp; TKJ SMK Miftahul Qulub</title>
+  <meta name="description" content="Platform pembelajaran interaktif Teknik Komputer dan Jaringan (TKJ) &amp; Fiber Optic untuk siswa dan guru SMK Miftahul Qulub">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'zamrud': { 50:'#E6F5F2', 100:'#B3E0D7', 200:'#80CCBC', 300:'#4DB8A1', 400:'#26A98D', 500:'#00695C', 600:'#005A4F', 700:'#004F45', 800:'#00433B', 900:'#003530' },
+            'success': '#1B6E4B',
+            'on-success': '#FFFFFF',
+            'success-container': '#D3F3E2',
+            'on-success-container': '#0B3D28',
+            'warning': '#9A5B00',
+            'warning-container': '#FFF0D6',
+            'on-warning-container': '#5C3400',
+            'surface':     { DEFAULT:'#F7FAF8', dim:'#D7DBD8', bright:'#F7FAF8', lowest:'#FFFFFF', low:'#F1F4F2', mid:'#EBEFEC', high:'#E5E9E6', highest:'#E0E3E1' },
+            'on-surface':  { DEFAULT:'#181C1B', variant:'#3E4946' },
+            'outline':     { DEFAULT:'#6E7976', variant:'#BEC9C5' },
+            'secondary-c': '#C6E6DE',
+            'on-secondary-c': '#4B6862',
+            'inverse':     { surface:'#2D3130', 'on-surface':'#EEF1EF', primary:'#84D5C5' },
+            'error':       { DEFAULT:'#BA1A1A', container:'#FFDAD6', 'on-container':'#93000A' },
+          },
+          fontFamily: {
+            display: ['"Poppins"','sans-serif'],
+            body:    ['"Lato"','sans-serif'],
+            mono:    ['"Source Code Pro"','monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Lato', sans-serif; overflow-x: hidden; background: #EBEFEC; }
+    .material-symbols-outlined { display:inline-block; width:1em; height:1em; line-height:1!important; overflow:hidden; white-space:nowrap; direction:ltr; vertical-align:middle; }
+    .icon-fill { font-variation-settings: 'FILL' 1; }
+
+    .page { display:none; opacity:0; transform:translateY(10px); }
+    .page.active { display:flex; animation: pageIn 0.25s cubic-bezier(0.2,0,0,1) forwards; }
+    @keyframes pageIn { to { opacity:1; transform:translateY(0); } }
+
+    .scroll-shadow { box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .card-hover { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,105,92,0.12); }
+    .card-hover:active { transform: scale(0.98); }
+
+    .code-block { background:#2D3130; color:#EEF1EF; border-radius:8px; padding:12px; overflow-x:auto; font-family:'Source Code Pro',monospace; font-size:12px; line-height:1.55; }
+
+    .toast { position:fixed; bottom:78px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0; background:#2D3130; color:#EEF1EF; padding:8px 16px; border-radius:999px; font-size:12px; font-weight:700; z-index:100; pointer-events:none; transition: opacity 0.2s, transform 0.2s; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    .chip { border-radius:999px; padding:6px 13px; font-size:12px; font-weight:700; cursor:pointer; transition: all 0.12s ease-out; border:1px solid transparent; white-space:nowrap; }
+    .chip-active   { background:#00695C; color:#fff; border-color:#00695C; }
+    .chip-inactive { background:#F1F4F2; color:#3E4946; border-color:#BEC9C5; }
+    .chip-inactive:hover { background:#E5E9E6; }
+
+    .nav-item { transition: color 0.12s; }
+    .nav-item.active { color:#00695C; }
+    .nav-item:not(.active) { color:#3E4946; }
+    .nav-item:not(.active):hover { color:#00695C; }
+
+    .quiz-option { transition: all 0.15s ease; }
+    .quiz-option:not(:disabled):hover { background:#E5E9E6; border-color:#00695C; }
+
+    ::-webkit-scrollbar { width:4px; height:4px; }
+    ::-webkit-scrollbar-thumb { background:#BEC9C5; border-radius:999px; }
+  </style>
+</head>
+
+<body class="text-on-surface antialiased">
+
+  <div class="min-h-screen flex flex-col max-w-md mx-auto relative bg-surface shadow-xl">
+
+    <!-- ─── Top App Bar ─── -->
+    <header id="topbar" class="sticky top-0 z-30 bg-zamrud-500 text-white px-4 py-3 flex items-center justify-between gap-2 scroll-shadow">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btn-back" type="button" onclick="navigateTo('beranda')" aria-label="Kembali ke Beranda" class="hidden w-9 h-9 rounded-lg bg-zamrud-700 items-center justify-center shrink-0 hover:bg-zamrud-800 transition-colors">
+          <span class="material-symbols-outlined text-white text-[20px]">arrow_back</span>
+        </button>
+        <div id="topbar-icon" class="w-9 h-9 rounded-lg bg-zamrud-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-white text-[20px]">hub</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <h1 id="topbar-title" class="font-display font-semibold text-[16px] leading-tight truncate">NetLab MQ</h1>
+          <p id="topbar-subtitle" class="text-[11px] opacity-85 truncate">SMK Miftahul Qulub • Fiber Optic &amp; TKJ</p>
+        </div>
+      </div>
+      <button type="button" onclick="navigateTo('portal')" id="role-pill" class="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/20 hover:bg-white/30 text-white px-2.5 py-1 text-[11px] font-bold transition-colors">
+        <span class="material-symbols-outlined text-[14px]">person</span>
+        <span id="role-pill-text">Siswa</span>
+      </button>
+    </header>
+
+    <!-- ─── Page Container ─── -->
+    <main id="page-container" class="flex-1 pb-24">
+
+      <!-- ══════════════ PAGE: BERANDA ══════════════ -->
+      <div id="page-beranda" class="page active flex-col px-4 pt-4 gap-5">
+
+        <!-- Hero Card Fiber Optic -->
+        <section class="rounded-2xl bg-gradient-to-br from-zamrud-500 to-zamrud-800 text-white p-5 flex flex-col gap-3 relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/5"></div>
+          <div class="absolute -right-2 -bottom-8 w-20 h-20 rounded-full bg-white/5"></div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full bg-white/20 px-3 py-1 text-[11px] font-bold">⚡ Laboratorium Fiber Optic &amp; TKJ</span>
+            <span class="text-[11px] font-mono opacity-80">FTTH • GPON</span>
+          </div>
+          <h2 class="font-display font-bold text-[22px] leading-tight">
+            Kalkulator Link Budget<br>&amp; Subnetting IPv4
+          </h2>
+          <p class="text-white/85 text-[13px] leading-relaxed">
+            Hitung redaman kabel fiber optik (dBm), rasio splitter FTTH, serta pembagian subnet jaringan secara instan.
+          </p>
+          <div class="grid grid-cols-2 gap-2 mt-1">
+            <div class="bg-white/10 rounded-lg px-3 py-2">
+              <span class="text-[10px] opacity-75 block">Link Budget 1:8</span>
+              <span class="font-mono text-[12px] font-medium text-zamrud-100">-12.8 dBm (Optimal)</span>
+            </div>
+            <div class="bg-white/10 rounded-lg px-3 py-2">
+              <span class="text-[10px] opacity-75 block">Subnet /26</span>
+              <span class="font-mono text-[12px] font-medium text-zamrud-100">62 Host Valid</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-2 mt-1">
+            <button type="button" onclick="openCalcTab('fo')" class="inline-flex items-center gap-1.5 bg-white text-zamrud-700 rounded-lg px-3.5 py-2 text-[12px] font-bold hover:bg-zamrud-50 active:scale-[0.97] transition-all">
+              <span class="material-symbols-outlined text-[16px]">cable</span>
+              Hitung Link Budget FO
+            </button>
+          </div>
+        </section>
+
+        <!-- Akses Cepat Portal Siswa & Guru -->
+        <section class="grid grid-cols-2 gap-2.5" aria-label="Portal Siswa dan Guru">
+          <button type="button" onclick="openPortalTab('siswa')" class="card-hover text-left rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">school</span>
+            </div>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-[13px] truncate">Halaman Siswa</div>
+              <div class="text-[11px] text-on-surface-variant truncate">Tugas &amp; Nilai</div>
+            </div>
+          </button>
+          <button type="button" onclick="openPortalTab('guru')" class="card-hover text-left rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-lg bg-warning-container text-warning flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">supervisor_account</span>
+            </div>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-[13px] truncate">Halaman Guru</div>
+              <div class="text-[11px] text-on-surface-variant truncate">Kelola Soal &amp; Nilai</div>
+            </div>
+          </button>
+        </section>
+
+        <!-- Module List -->
+        <section class="flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-semibold text-[16px]">Modul TKJ &amp; Fiber Optic</h2>
+            <span id="mod-count" class="rounded-full bg-surface-high px-2.5 py-0.5 text-[11px] font-bold text-on-surface-variant">5 Modul</span>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto pb-1">
+            <button type="button" onclick="filterModules('all')" class="chip chip-active mod-filter" data-f="all">Semua</button>
+            <button type="button" onclick="filterModules('fo')" class="chip chip-inactive mod-filter" data-f="fo">Fiber Optic</button>
+            <button type="button" onclick="filterModules('xi')" class="chip chip-inactive mod-filter" data-f="xi">Kelas XI</button>
+            <button type="button" onclick="filterModules('xii')" class="chip chip-inactive mod-filter" data-f="xii">Kelas XII</button>
+          </div>
+
+          <div id="module-list" class="flex flex-col gap-2.5">
+            <article data-kelas="xi fo" onclick="openCalcTab('fo')" class="mod-card card-hover cursor-pointer rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">cable</span>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-[14px]">Link Budget &amp; Redaman Fiber Optic</h3>
+                    <span class="text-[11px] text-on-surface-variant font-semibold">Modul FO • Kelas XI &amp; XII</span>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-zamrud-500 text-[18px] mt-1">chevron_right</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant leading-relaxed">
+                Simulasi perhitungan redaman OLT ke ONT (dBm), loss splitter pasif, konektor SC, dan sambungan splice.
+              </p>
+            </article>
+
+            <article data-kelas="xi" onclick="openCalcTab('ip')" class="mod-card card-hover cursor-pointer rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">lan</span>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-[14px]">Pengalamatan IP &amp; Subnetting</h3>
+                    <span class="text-[11px] text-on-surface-variant font-semibold">Modul 1 • Kelas XI</span>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-zamrud-500 text-[18px] mt-1">chevron_right</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant leading-relaxed">
+                Konsep biner IPv4, pembagian blok CIDR /8–/30, serta penentuan Network dan Broadcast Address.
+              </p>
+            </article>
+
+            <article data-kelas="xi xii fo" onclick="openFiberTab('katalog')" class="mod-card card-hover cursor-pointer rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">router</span>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-[14px]">Perangkat FTTH, Alat Ukur &amp; Core</h3>
+                    <span class="text-[11px] text-on-surface-variant font-semibold">Modul FO • Kelas XI &amp; XII</span>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-zamrud-500 text-[18px] mt-1">chevron_right</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant leading-relaxed">
+                OLT, ONT, ODP, Fusion Splicer, OPM, OTDR, serta tabel 12 Kode Warna Core Fiber Optic TIA-598.
+              </p>
+            </article>
+
+            <article data-kelas="xii fo" onclick="openFiberTab('cli')" class="mod-card card-hover cursor-pointer rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">terminal</span>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-[14px]">Panduan CLI OLT, MikroTik &amp; Cisco</h3>
+                    <span class="text-[11px] text-on-surface-variant font-semibold">Modul 2 • Kelas XII</span>
+                  </div>
+                </div>
+                <span class="material-symbols-outlined text-zamrud-500 text-[18px] mt-1">chevron_right</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant leading-relaxed">
+                Perintah GPON OLT (cek redaman PON, registrasi ONT), VLAN, Routing, dan PPPoE FTTH.
+              </p>
+            </article>
+
+            <article data-kelas="xii fo" onclick="navigateTo('kuis')" class="mod-card card-hover cursor-pointer rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-[14px]">Kuis Evaluasi UKK &amp; Fiber Optic</h3>
+                    <span class="text-[11px] text-on-surface-variant font-semibold">Modul 4 • Kelas XII</span>
+                  </div>
+                </div>
+                <span id="beranda-quiz-badge" class="shrink-0 rounded-full bg-success-container text-on-success-container px-2 py-0.5 text-[11px] font-bold">20 Soal</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant leading-relaxed">
+                Bank soal pilihan ganda untuk mengukur kesiapan UKK TKJ dan sertifikasi Fiber Optic.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="text-center py-3 text-[11px] text-on-surface-variant opacity-70">
+          © 2026 NetLab MQ — SMK Miftahul Qulub TKJ
+        </footer>
+      </div>
+
+      <!-- ══════════════ PAGE: KALKULATOR (FO + IPv4) ══════════════ -->
+      <div id="page-kalkulator" class="page flex-col px-4 pt-4 gap-4">
+
+        <!-- Sub-tab Switcher -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-surface-mid border border-outline-variant">
+          <button type="button" onclick="openCalcTab('fo')" data-calctab="fo" class="calc-tab rounded-lg py-2 font-display font-semibold text-[12px] bg-zamrud-500 text-white transition-colors">Link Budget FO</button>
+          <button type="button" onclick="openCalcTab('ip')" data-calctab="ip" class="calc-tab rounded-lg py-2 font-display font-semibold text-[12px] text-on-surface-variant hover:bg-surface-low transition-colors">Subnetting IPv4</button>
+        </div>
+
+        <!-- PANEL: LINK BUDGET FIBER OPTIC -->
+        <div id="calc-panel-fo" class="flex flex-col gap-4">
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-semibold text-[16px]">Kalkulator Link Budget FTTH</h2>
+              <span class="rounded-full bg-secondary-c px-2 py-0.5 text-[10px] font-bold text-on-secondary-c">GPON</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="flex flex-col gap-1">
+                <label for="fo-tx" class="text-[11px] font-bold">Daya Tx OLT (dBm)</label>
+                <input id="fo-tx" type="number" step="0.5" value="4" class="w-full rounded-lg bg-surface-low border border-outline-variant px-3 py-2 font-mono text-[13px] focus:border-zamrud-500 focus:ring-1 focus:ring-zamrud-500">
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="fo-wave" class="text-[11px] font-bold">Panjang Gelombang</label>
+                <select id="fo-wave" class="w-full rounded-lg bg-surface-low border border-outline-variant px-2 py-2 font-mono text-[12px] focus:border-zamrud-500 focus:ring-1 focus:ring-zamrud-500">
+                  <option value="0.35">1310 nm (0.35 dB/km)</option>
+                  <option value="0.25" selected>1490 nm (0.25 dB/km)</option>
+                  <option value="0.22">1550 nm (0.22 dB/km)</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="fo-dist" class="text-[11px] font-bold">Jarak Kabel (km)</label>
+                <input id="fo-dist" type="number" min="0" step="0.1" value="2.5" class="w-full rounded-lg bg-surface-low border border-outline-variant px-3 py-2 font-mono text-[13px] focus:border-zamrud-500 focus:ring-1 focus:ring-zamrud-500">
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="fo-splitter" class="text-[11px] font-bold">Rasio Splitter</label>
+                <select id="fo-splitter" class="w-full rounded-lg bg-surface-low border border-outline-variant px-2 py-2 font-mono text-[12px] focus:border-zamrud-500 focus:ring-1 focus:ring-zamrud-500">
+                  <option value="0">Tanpa Splitter (0 dB)</option>
+                  <option value="3.5">1:2 (3.5 dB)</option>
+                  <option value="7.2">1:4 (7.2 dB)</option>
+                  <option value="10.5" selected>1:8 (10.5 dB)</option>
+                  <option value="13.8">1:16 (13.8 dB)</option>
+                  <option value="17.2">1:32 (17.2 dB)</option>
+                  <option value="20.5">1:64 (20.5 dB)</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="fo-splice" class="text-[11px] font-bold">Jumlah Splice (0.1 dB)</label>
+                <input id="fo-splice" type="number" min="0" value="4" class="w-full rounded-lg bg-surface-low border border-outline-variant px-3 py-2 font-mono text-[13px] focus:border-zamrud-500 focus:ring-1 focus:ring-zamrud-500">
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="fo-conn" class="text-[11px] font-bold">Konektor SC (0.5 dB)</label>
+                <input id="fo-conn" type="number" min="0" value="4" class="w-full rounded-lg bg-surface-low border border-outline-variant px-3 py-2 font-mono text-[13px] focus:border-zamrud-500 focus:ring-1 focus:ring-zamrud-500">
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="button" onclick="presetFO('lab')" class="chip chip-inactive flex-1 text-center">Lab (1:8)</button>
+              <button type="button" onclick="presetFO('ftth')" class="chip chip-inactive flex-1 text-center">FTTH (1:16)</button>
+              <button type="button" onclick="presetFO('jauh')" class="chip chip-inactive flex-1 text-center">Jarak Jauh</button>
+            </div>
+          </section>
+
+          <!-- Hasil Link Budget -->
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-2.5">
+            <header class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-semibold text-[15px]">Estimasi Daya Terima ONT</h3>
+                <p class="text-[11px] text-on-surface-variant">Standar sensitivitas ONT GPON: -8 s/d -27 dBm</p>
+              </div>
+              <span id="fo-status-badge" class="rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 text-[11px] font-bold">Optimal</span>
+            </header>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-lg bg-surface-low p-3">
+                <span class="text-[11px] font-bold text-on-surface-variant block">Total Redaman</span>
+                <span id="fo-total-loss" class="font-mono text-[18px] font-bold text-on-surface tabular-nums">13.53 dB</span>
+              </div>
+              <div class="rounded-lg bg-surface-low p-3">
+                <span class="text-[11px] font-bold text-on-surface-variant block">Rx Power ONT</span>
+                <span id="fo-rx-power" class="font-mono text-[18px] font-bold text-zamrud-500 tabular-nums">-9.53 dBm</span>
+              </div>
+            </div>
+            <div id="fo-advice" class="rounded-lg bg-success-container text-on-success-container p-3 text-[12px] leading-relaxed">
+              ✅ Sinyal optik sangat baik dan aman untuk operasional FTTH/ONT.
+            </div>
+          </section>
+        </div>
+
+        <!-- PANEL: SUBNETTING IPv4 -->
+        <div id="calc-panel-ip" class="hidden flex-col gap-4">
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-semibold text-[16px]">Kalkulator Subnetting IPv4</h2>
+              <span class="rounded-full bg-secondary-c px-2 py-0.5 text-[10px] font-bold text-on-secondary-c">Kelas XI</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2 flex flex-col gap-1">
+                <label for="ip-input" class="text-[11px] font-bold">Alamat IPv4</label>
+                <input id="ip-input" type="text" inputmode="decimal" value="192.168.10.15" placeholder="192.168.10.1"
+                  class="w-full rounded-lg bg-surface-low border border-outline-variant px-3 py-2 font-mono text-[13px] tabular-nums focus:border-zamrud-500 focus:ring-1 focus:ring-zamrud-500">
+              </div>
+              <div class="flex flex-col gap-1">
+                <label for="cidr-select" class="text-[11px] font-bold">Prefix</label>
+                <select id="cidr-select" class="w-full rounded-lg bg-surface-low border border-outline-variant px-2 py-2 font-mono text-[13px] tabular-nums focus:border-zamrud-500 focus:ring-1 focus:ring-zamrud-500"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-6 gap-1">
+              <button type="button" data-cidr="24" class="cidr-chip chip chip-inactive text-center font-mono px-1">/24</button>
+              <button type="button" data-cidr="25" class="cidr-chip chip chip-inactive text-center font-mono px-1">/25</button>
+              <button type="button" data-cidr="26" class="cidr-chip chip chip-active text-center font-mono px-1">/26</button>
+              <button type="button" data-cidr="27" class="cidr-chip chip chip-inactive text-center font-mono px-1">/27</button>
+              <button type="button" data-cidr="28" class="cidr-chip chip chip-inactive text-center font-mono px-1">/28</button>
+              <button type="button" data-cidr="30" class="cidr-chip chip chip-inactive text-center font-mono px-1">/30</button>
+            </div>
+
+            <p id="ip-error" class="hidden rounded-lg bg-error-container text-error-on-container px-3 py-2 text-[12px] font-semibold" role="alert">
+              Format IPv4 tidak valid. Gunakan 4 oktet angka 0–255 (contoh: 192.168.10.15).
+            </p>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="reset-btn" class="col-span-1 rounded-lg bg-surface-high text-on-surface-variant py-2 text-[12px] font-bold hover:bg-surface-dim">Reset</button>
+              <button type="button" id="calc-btn" class="col-span-2 rounded-lg bg-zamrud-500 text-white py-2 text-[12px] font-bold hover:bg-zamrud-700">Hitung Subnet</button>
+            </div>
+          </section>
+
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-2.5">
+            <header class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-semibold text-[15px]">Hasil Perhitungan</h3>
+                <p id="res-summary" class="font-mono text-[11px] text-on-surface-variant tabular-nums">192.168.10.15/26</p>
+              </div>
+              <span id="res-hosts-badge" class="rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 text-[11px] font-bold tabular-nums">62 Host</span>
+            </header>
+            <div class="flex flex-col gap-1.5 text-[12px]">
+              <div class="rounded-lg bg-surface-low p-2.5 flex justify-between"><span class="font-bold text-on-surface-variant">Subnet Mask</span><span id="res-mask" class="font-mono">255.255.255.192</span></div>
+              <div class="rounded-lg bg-surface-low p-2.5 flex justify-between"><span class="font-bold text-on-surface-variant">Network Address</span><span id="res-network" class="font-mono text-zamrud-500 font-semibold">192.168.10.0</span></div>
+              <div class="rounded-lg bg-surface-low p-2.5 flex justify-between"><span class="font-bold text-on-surface-variant">Broadcast Address</span><span id="res-broadcast" class="font-mono">192.168.10.63</span></div>
+              <div class="rounded-lg bg-surface-low p-2.5 flex justify-between"><span class="font-bold text-on-surface-variant">Range IP Valid</span><span id="res-range" class="font-mono">192.168.10.1 – 192.168.10.62</span></div>
+              <div class="rounded-lg bg-surface-low p-2.5 flex justify-between"><span class="font-bold text-on-surface-variant">Jumlah Host Valid</span><span id="res-hosts" class="font-mono text-zamrud-500 font-semibold">62 Host</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ══════════════ PAGE: FIBER & CLI (KATALOG + KODE WARNA + CLI) ══════════════ -->
+      <div id="page-fiber" class="page flex-col px-4 pt-4 gap-4">
+
+        <!-- Sub-tab Switcher -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-mid border border-outline-variant">
+          <button type="button" onclick="openFiberTab('katalog')" data-fibertab="katalog" class="fiber-tab rounded-lg py-2 font-display font-semibold text-[11px] bg-zamrud-500 text-white">Perangkat FO</button>
+          <button type="button" onclick="openFiberTab('warna')" data-fibertab="warna" class="fiber-tab rounded-lg py-2 font-display font-semibold text-[11px] text-on-surface-variant">Warna Core</button>
+          <button type="button" onclick="openFiberTab('cli')" data-fibertab="cli" class="fiber-tab rounded-lg py-2 font-display font-semibold text-[11px] text-on-surface-variant">Panduan CLI</button>
+        </div>
+
+        <!-- SUB-PANEL: KATALOG PERANGKAT & ALAT UKUR FO -->
+        <div id="fiber-panel-katalog" class="flex flex-col gap-3">
+          <section class="rounded-xl bg-gradient-to-br from-zamrud-500 to-zamrud-700 text-white p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-semibold text-[14px]">Topologi FTTH End-to-End</h2>
+              <span class="material-symbols-outlined text-white/80 text-[18px]">account_tree</span>
+            </div>
+            <div class="rounded-lg bg-white/15 p-2.5 font-mono text-[11px] text-center leading-relaxed">
+              OLT (Sentral) → ODC → Splitter → ODP → Dropcore → ONT → Router/AP
+            </div>
+          </section>
+
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-semibold text-[15px]">Katalog Perangkat &amp; Alat FO</h3>
+            <span id="dev-count" class="rounded-full bg-surface-high px-2.5 py-0.5 text-[10px] font-bold text-on-surface-variant">8 Unit</span>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto pb-1">
+            <button type="button" onclick="filterDevices('all')" class="chip chip-active dev-filter" data-f="all">Semua</button>
+            <button type="button" onclick="filterDevices('ftth')" class="chip chip-inactive dev-filter" data-f="ftth">FTTH</button>
+            <button type="button" onclick="filterDevices('alat')" class="chip chip-inactive dev-filter" data-f="alat">Alat Ukur FO</button>
+            <button type="button" onclick="filterDevices('lan')" class="chip chip-inactive dev-filter" data-f="lan">LAN / Core</button>
+          </div>
+
+          <div id="device-list" class="flex flex-col gap-2.5">
+            <article data-cat="ftth" class="dev-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">dns</span></div>
+                  <div><h4 class="font-display font-bold text-[13px]">OLT (Optical Line Terminal)</h4><span class="text-[11px] text-on-surface-variant">Sentral ISP • GPON / EPON</span></div>
+                </div>
+                <span class="rounded-full bg-secondary-c px-2 py-0.5 text-[10px] font-bold text-on-secondary-c">FTTH</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant">Perangkat pusat ISP yang mengubah sinyal elektrik menjadi optik (Tx +3 s/d +7 dBm) ke seluruh pelanggan.</p>
+            </article>
+
+            <article data-cat="ftth" class="dev-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">settings_input_hdmi</span></div>
+                  <div><h4 class="font-display font-bold text-[13px]">ONT / ONU</h4><span class="text-[11px] text-on-surface-variant">Pelanggan • Fiber to Ethernet</span></div>
+                </div>
+                <span class="rounded-full bg-secondary-c px-2 py-0.5 text-[10px] font-bold text-on-secondary-c">FTTH</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant">Mengubah sinyal cahaya dropcore menjadi Ethernet &amp; Wi-Fi. Sensitivitas optik normal antara -8 dBm s/d -27 dBm.</p>
+            </article>
+
+            <article data-cat="ftth" class="dev-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">call_split</span></div>
+                  <div><h4 class="font-display font-bold text-[13px]">ODP &amp; Passive Splitter</h4><span class="text-[11px] text-on-surface-variant">Distribusi • Rasio 1:4, 1:8, 1:16</span></div>
+                </div>
+                <span class="rounded-full bg-secondary-c px-2 py-0.5 text-[10px] font-bold text-on-secondary-c">FTTH</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant">Kotak terminasi di tiang (ODP) berisi passive splitter yang membagi 1 core optik ke banyak kabel dropcore pelanggan.</p>
+            </article>
+
+            <article data-cat="alat" class="dev-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">electric_bolt</span></div>
+                  <div><h4 class="font-display font-bold text-[13px]">Fusion Splicer</h4><span class="text-[11px] text-on-surface-variant">Penyambungan Core • Loss ~0.02–0.1 dB</span></div>
+                </div>
+                <span class="rounded-full bg-warning-container px-2 py-0.5 text-[10px] font-bold text-on-warning-container">Alat FO</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant">Alat penyambung dua ujung inti kaca fiber optik dengan busur listrik (arc fusion) setelah dikupas (stripper) dan dipotong rata (cleaver).</p>
+            </article>
+
+            <article data-cat="alat" class="dev-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">speed</span></div>
+                  <div><h4 class="font-display font-bold text-[13px]">OPM (Optical Power Meter)</h4><span class="text-[11px] text-on-surface-variant">Pengukur Daya Optik (dBm)</span></div>
+                </div>
+                <span class="rounded-full bg-warning-container px-2 py-0.5 text-[10px] font-bold text-on-warning-container">Alat FO</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant">Mengukur kekuatan sinyal cahaya pada ujung patchcord atau ODP di panjang gelombang 1310/1490/1550 nm.</p>
+            </article>
+
+            <article data-cat="alat" class="dev-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">radar</span></div>
+                  <div><h4 class="font-display font-bold text-[13px]">OTDR &amp; VFL (Senter Laser)</h4><span class="text-[11px] text-on-surface-variant">Deteksi Titik Putus &amp; Bending</span></div>
+                </div>
+                <span class="rounded-full bg-warning-container px-2 py-0.5 text-[10px] font-bold text-on-warning-container">Alat FO</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant">OTDR melacak jarak titik putus/redaman kabel (dalam meter/km), sedangkan VFL menembakkan laser merah untuk cek kebocoran jarak dekat.</p>
+            </article>
+
+            <article data-cat="lan" class="dev-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">router</span></div>
+                  <div><h4 class="font-display font-bold text-[13px]">Router (MikroTik / Cisco)</h4><span class="text-[11px] text-on-surface-variant">Layer 3 • PPPoE, NAT &amp; Routing</span></div>
+                </div>
+                <span class="rounded-full bg-secondary-c px-2 py-0.5 text-[10px] font-bold text-on-secondary-c">LAN</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant">Gateway utama yang menghubungkan WAN dari ONT ke jaringan lokal lab, mengelola PPPoE, NAT, dan bandwidth.</p>
+            </article>
+
+            <article data-cat="lan" class="dev-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-1.5">
+              <header class="flex items-start justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-zamrud-50 text-zamrud-500 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">lan</span></div>
+                  <div><h4 class="font-display font-bold text-[13px]">Switch Managed &amp; Access Point</h4><span class="text-[11px] text-on-surface-variant">Layer 2 • VLAN &amp; Wi-Fi</span></div>
+                </div>
+                <span class="rounded-full bg-secondary-c px-2 py-0.5 text-[10px] font-bold text-on-secondary-c">LAN</span>
+              </header>
+              <p class="text-[12px] text-on-surface-variant">Mendistribusikan koneksi ke PC siswa dengan segmentasi VLAN dan memancarkan Wi-Fi ke area kelas.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- SUB-PANEL: 12 KODE WARNA CORE FIBER OPTIC -->
+        <div id="fiber-panel-warna" class="hidden flex-col gap-3">
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-2">
+            <h2 class="font-display font-semibold text-[15px]">Standar 12 Warna Core &amp; Tube FO (TIA-598-C)</h2>
+            <p class="text-[12px] text-on-surface-variant">Urutan wajib saat melakukan terminasi &amp; splicing kabel fiber optik multi-core (1–12):</p>
+            <div id="fiber-colors-grid" class="grid grid-cols-2 gap-2 mt-1"></div>
+          </section>
+
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-2">
+            <h3 class="font-display font-semibold text-[14px]">Jenis Konektor Fiber Optic</h3>
+            <div class="flex flex-col gap-2 text-[12px]">
+              <div class="rounded-lg bg-surface-low p-2.5 flex items-center justify-between">
+                <div><span class="font-bold">SC-UPC (Biru)</span><div class="text-[11px] text-on-surface-variant">Permukaan datar, umum di Switch/Media Converter</div></div>
+                <span class="w-4 h-4 rounded-full bg-blue-600 shrink-0"></span>
+              </div>
+              <div class="rounded-lg bg-surface-low p-2.5 flex items-center justify-between">
+                <div><span class="font-bold">SC-APC (Hijau)</span><div class="text-[11px] text-on-surface-variant">Ujung miring 8°, wajib di port PON OLT/ODP/ONT</div></div>
+                <span class="w-4 h-4 rounded-full bg-green-600 shrink-0"></span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- SUB-PANEL: PANDUAN CLI (OLT, MIKROTIK, CISCO) -->
+        <div id="fiber-panel-cli" class="hidden flex-col gap-3">
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-mid border border-outline-variant">
+            <button type="button" onclick="switchVendor('olt')" data-v="olt" class="vendor-tab rounded-lg py-2 font-display font-semibold text-[11px] bg-zamrud-500 text-white">OLT FTTH</button>
+            <button type="button" onclick="switchVendor('mikrotik')" data-v="mikrotik" class="vendor-tab rounded-lg py-2 font-display font-semibold text-[11px] text-on-surface-variant">MikroTik</button>
+            <button type="button" onclick="switchVendor('cisco')" data-v="cisco" class="vendor-tab rounded-lg py-2 font-display font-semibold text-[11px] text-on-surface-variant">Cisco IOS</button>
+          </div>
+
+          <section id="cli-olt" class="flex flex-col gap-2.5">
+            <article class="cli-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-2">
+              <header class="flex items-center justify-between">
+                <div><h4 class="font-display font-bold text-[13px]">Cek Redaman Optik ONT (ZTE OLT)</h4><span class="text-[11px] text-on-surface-variant">Melihat Rx Power OLT &amp; ONT di port GPON</span></div>
+                <button type="button" onclick="copyCode(this)" class="w-8 h-8 rounded-lg bg-surface-low border border-outline-variant flex items-center justify-center hover:bg-surface-high"><span class="material-symbols-outlined text-[15px]">content_copy</span></button>
+              </header>
+              <pre class="code-block"><code>show gpon onu state gpon-olt_1/1/1
+show pon power attenuation gpon-onu_1/1/1:1</code></pre>
+            </article>
+            <article class="cli-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-2">
+              <header class="flex items-center justify-between">
+                <div><h4 class="font-display font-bold text-[13px]">Registrasi ONT Baru (ZTE C320)</h4><span class="text-[11px] text-on-surface-variant">Daftarkan Serial Number ONT ke port PON</span></div>
+                <button type="button" onclick="copyCode(this)" class="w-8 h-8 rounded-lg bg-surface-low border border-outline-variant flex items-center justify-center hover:bg-surface-high"><span class="material-symbols-outlined text-[15px]">content_copy</span></button>
+              </header>
+              <pre class="code-block"><code>show gpon onu uncfg
+interface gpon-olt_1/1/1
+ onu 1 type ZTE-F609 sn ZTEGC1234567</code></pre>
+            </article>
+          </section>
+
+          <section id="cli-mikrotik" class="hidden flex-col gap-2.5">
+            <article class="cli-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-2">
+              <header class="flex items-center justify-between">
+                <div><h4 class="font-display font-bold text-[13px]">VLAN &amp; PPPoE Server FTTH (MikroTik)</h4><span class="text-[11px] text-on-surface-variant">Untuk koneksi pelanggan ONT ke Router</span></div>
+                <button type="button" onclick="copyCode(this)" class="w-8 h-8 rounded-lg bg-surface-low border border-outline-variant flex items-center justify-center hover:bg-surface-high"><span class="material-symbols-outlined text-[15px]">content_copy</span></button>
+              </header>
+              <pre class="code-block"><code>/interface vlan add name=vlan100-ftth vlan-id=100 interface=ether2
+/interface pppoe-server server add service-name=ISP-MQ interface=vlan100-ftth disabled=no</code></pre>
+            </article>
+            <article class="cli-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-2">
+              <header class="flex items-center justify-between">
+                <div><h4 class="font-display font-bold text-[13px]">Simple Queue &amp; NAT Masquerade</h4><span class="text-[11px] text-on-surface-variant">Limitasi 20M &amp; sharing internet</span></div>
+                <button type="button" onclick="copyCode(this)" class="w-8 h-8 rounded-lg bg-surface-low border border-outline-variant flex items-center justify-center hover:bg-surface-high"><span class="material-symbols-outlined text-[15px]">content_copy</span></button>
+              </header>
+              <pre class="code-block"><code>/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade
+/queue simple add name=Limit-Lab target=192.168.10.0/24 max-limit=10M/20M</code></pre>
+            </article>
+          </section>
+
+          <section id="cli-cisco" class="hidden flex-col gap-2.5">
+            <article class="cli-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-2">
+              <header class="flex items-center justify-between">
+                <div><h4 class="font-display font-bold text-[13px]">Konfigurasi VLAN &amp; Trunk (Cisco IOS)</h4><span class="text-[11px] text-on-surface-variant">Access port fa0/1 &amp; Trunk gi0/1</span></div>
+                <button type="button" onclick="copyCode(this)" class="w-8 h-8 rounded-lg bg-surface-low border border-outline-variant flex items-center justify-center hover:bg-surface-high"><span class="material-symbols-outlined text-[15px]">content_copy</span></button>
+              </header>
+              <pre class="code-block"><code>vlan 10
+ name LAB_TKJ
+interface fa0/1
+ switchport mode access
+ switchport access vlan 10</code></pre>
+            </article>
+            <article class="cli-card rounded-xl bg-surface-lowest border border-outline-variant p-3.5 flex flex-col gap-2">
+              <header class="flex items-center justify-between">
+                <div><h4 class="font-display font-bold text-[13px]">Routing Statis &amp; OSPF</h4><span class="text-[11px] text-on-surface-variant">Global configuration mode</span></div>
+                <button type="button" onclick="copyCode(this)" class="w-8 h-8 rounded-lg bg-surface-low border border-outline-variant flex items-center justify-center hover:bg-surface-high"><span class="material-symbols-outlined text-[15px]">content_copy</span></button>
+              </header>
+              <pre class="code-block"><code>ip route 10.10.20.0 255.255.255.0 192.168.1.2
+router ospf 1
+ network 192.168.10.0 0.0.0.255 area 0</code></pre>
+            </article>
+          </section>
+        </div>
+
+      </div>
+
+      <!-- ══════════════ PAGE: KUIS UKK & FO ══════════════ -->
+      <div id="page-kuis" class="page flex-col px-4 pt-4 gap-4">
+
+        <!-- Filter Topik Kuis -->
+        <div class="flex gap-1.5 overflow-x-auto pb-1">
+          <button type="button" onclick="setQuizFilter('all')" class="chip chip-active q-filter" data-qf="all">Semua Soal</button>
+          <button type="button" onclick="setQuizFilter('Fiber Optic')" class="chip chip-inactive q-filter" data-qf="Fiber Optic">Fiber Optic</button>
+          <button type="button" onclick="setQuizFilter('Subnetting IPv4')" class="chip chip-inactive q-filter" data-qf="Subnetting IPv4">Subnetting</button>
+          <button type="button" onclick="setQuizFilter('CLI')" class="chip chip-inactive q-filter" data-qf="CLI">MikroTik/Cisco</button>
+        </div>
+
+        <section id="quiz-header" class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-semibold text-[17px]">Latihan Soal UKK &amp; FO</h2>
+            <span id="q-score-badge" class="rounded-full bg-surface-high px-2.5 py-0.5 text-[11px] font-bold text-on-surface-variant tabular-nums">Skor: 0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span id="q-counter" class="text-[12px] font-bold text-on-surface-variant tabular-nums">Soal 1</span>
+            <span id="q-topic" class="text-[11px] font-bold text-zamrud-500">Fiber Optic</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-high overflow-hidden">
+            <div id="q-progress" class="h-full bg-zamrud-500 rounded-full transition-all duration-300" style="width:4%"></div>
+          </div>
+        </section>
+
+        <section id="quiz-card" class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-3.5">
+          <p id="q-text" class="text-[14px] leading-relaxed font-semibold"></p>
+          <div id="q-options" class="flex flex-col gap-2"></div>
+
+          <div id="q-feedback" class="hidden rounded-lg p-3 flex flex-col gap-1">
+            <span id="q-fb-title" class="font-bold text-[13px]"></span>
+            <p id="q-fb-detail" class="text-[12px] leading-relaxed"></p>
+          </div>
+
+          <button type="button" id="q-next-btn" disabled class="w-full rounded-lg bg-surface-high text-on-surface-variant py-2.5 text-[13px] font-bold cursor-not-allowed transition-colors">
+            Pilih Jawaban Dahulu
+          </button>
+        </section>
+
+        <section id="quiz-result" class="hidden rounded-xl bg-surface-lowest border border-outline-variant p-5 flex flex-col gap-4">
+          <header class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-semibold text-[17px]">Hasil Latihan UKK</h3>
+              <p class="text-[12px] text-on-surface-variant">Nilai otomatis tersimpan ke rekap siswa</p>
+            </div>
+            <span id="q-result-badge" class="rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 text-[11px] font-bold">Lulus UKK</span>
+          </header>
+          <div class="rounded-lg bg-surface-low border border-outline-variant p-4 grid grid-cols-2 gap-3">
+            <div class="flex flex-col">
+              <span class="text-[11px] text-on-surface-variant font-semibold">Nilai Akhir</span>
+              <span id="q-final-score" class="font-display font-bold text-[28px] text-zamrud-500 tabular-nums">100</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[11px] text-on-surface-variant font-semibold">Jawaban Benar</span>
+              <span id="q-final-correct" class="font-display font-semibold text-[18px] tabular-nums">0 / 0</span>
+            </div>
+          </div>
+          <button type="button" id="q-retry-btn" class="w-full rounded-lg bg-zamrud-500 text-white py-2.5 text-[13px] font-bold hover:bg-zamrud-700 transition-colors">
+            Ulangi Latihan
+          </button>
+        </section>
+
+      </div>
+
+      <!-- ══════════════ PAGE: PORTAL SISWA & GURU ══════════════ -->
+      <div id="page-portal" class="page flex-col px-4 pt-4 gap-4">
+
+        <!-- Switcher Siswa / Guru -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-surface-mid border border-outline-variant">
+          <button type="button" onclick="openPortalTab('siswa')" data-portaltab="siswa" class="portal-tab rounded-lg py-2 font-display font-semibold text-[12px] bg-zamrud-500 text-white">Portal Siswa</button>
+          <button type="button" onclick="openPortalTab('guru')" data-portaltab="guru" class="portal-tab rounded-lg py-2 font-display font-semibold text-[12px] text-on-surface-variant">Portal Guru</button>
+        </div>
+
+        <!-- PANEL SISWA -->
+        <div id="portal-panel-siswa" class="flex flex-col gap-4">
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-semibold text-[15px]">Identitas Siswa TKJ</h2>
+              <span class="rounded-full bg-zamrud-50 text-zamrud-700 px-2.5 py-0.5 text-[10px] font-bold">Aktif</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label for="siswa-nama" class="text-[11px] font-bold block mb-1">Nama Lengkap</label>
+                <input id="siswa-nama" type="text" placeholder="Contoh: Ahmad Fauzi" class="w-full rounded-lg bg-surface-low border border-outline-variant px-3 py-2 text-[12px]">
+              </div>
+              <div>
+                <label for="siswa-kelas" class="text-[11px] font-bold block mb-1">Kelas</label>
+                <select id="siswa-kelas" class="w-full rounded-lg bg-surface-low border border-outline-variant px-2 py-2 text-[12px]">
+                  <option value="XI TKJ">XI TKJ</option>
+                  <option value="XII TKJ" selected>XII TKJ</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" onclick="saveStudentProfile()" class="rounded-lg bg-zamrud-500 text-white py-2 text-[12px] font-bold hover:bg-zamrud-700">Simpan Profil Siswa</button>
+          </section>
+
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-semibold text-[15px]">Jobsheet Praktikum Fiber Optic</h3>
+              <span id="jobsheet-progress" class="rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 text-[10px] font-bold">0/4 Selesai</span>
+            </div>
+            <div id="jobsheet-list" class="flex flex-col gap-2"></div>
+          </section>
+
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-2.5">
+            <h3 class="font-display font-semibold text-[15px]">Riwayat Nilai Kuis Saya</h3>
+            <div id="siswa-history" class="flex flex-col gap-2 text-[12px]"></div>
+          </section>
+        </div>
+
+        <!-- PANEL GURU -->
+        <div id="portal-panel-guru" class="hidden flex-col gap-4">
+          <section class="rounded-xl bg-gradient-to-br from-zamrud-700 to-zamrud-900 text-white p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-semibold text-[15px]">Dashboard Guru Pembimbing</h2>
+              <span class="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold">Mode Guru</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-1 text-center">
+              <div class="bg-white/10 rounded-lg p-2">
+                <span class="text-[10px] opacity-75 block">Total Soal</span>
+                <span id="guru-stat-soal" class="font-display font-bold text-[16px]">20</span>
+              </div>
+              <div class="bg-white/10 rounded-lg p-2">
+                <span class="text-[10px] opacity-75 block">Data Nilai</span>
+                <span id="guru-stat-nilai" class="font-display font-bold text-[16px]">0</span>
+              </div>
+              <div class="bg-white/10 rounded-lg p-2">
+                <span class="text-[10px] opacity-75 block">Rata-rata</span>
+                <span id="guru-stat-avg" class="font-display font-bold text-[16px]">0</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-2.5">
+            <h3 class="font-display font-semibold text-[15px]">Tambah Soal Bank UKK / FO</h3>
+            <select id="g-topic" class="w-full rounded-lg bg-surface-low border border-outline-variant px-3 py-2 text-[12px]">
+              <option value="Fiber Optic">Fiber Optic</option>
+              <option value="Subnetting IPv4">Subnetting IPv4</option>
+              <option value="MikroTik RouterOS">MikroTik RouterOS</option>
+              <option value="Cisco IOS VLAN">Cisco IOS VLAN</option>
+            </select>
+            <input id="g-qtext" type="text" placeholder="Tulis pertanyaan..." class="w-full rounded-lg bg-surface-low border border-outline-variant px-3 py-2 text-[12px]">
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="g-opt0" type="text" placeholder="Pilihan A" class="rounded-lg bg-surface-low border border-outline-variant px-2.5 py-1.5 text-[12px]">
+              <input id="g-opt1" type="text" placeholder="Pilihan B" class="rounded-lg bg-surface-low border border-outline-variant px-2.5 py-1.5 text-[12px]">
+              <input id="g-opt2" type="text" placeholder="Pilihan C" class="rounded-lg bg-surface-low border border-outline-variant px-2.5 py-1.5 text-[12px]">
+              <input id="g-opt3" type="text" placeholder="Pilihan D" class="rounded-lg bg-surface-low border border-outline-variant px-2.5 py-1.5 text-[12px]">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="g-ans" class="rounded-lg bg-surface-low border border-outline-variant px-2.5 py-2 text-[12px]">
+                <option value="0">Kunci: A</option>
+                <option value="1">Kunci: B</option>
+                <option value="2">Kunci: C</option>
+                <option value="3">Kunci: D</option>
+              </select>
+              <input id="g-exp" type="text" placeholder="Pembahasan singkat..." class="rounded-lg bg-surface-low border border-outline-variant px-2.5 py-2 text-[12px]">
+            </div>
+            <button type="button" onclick="addTeacherQuestion()" class="rounded-lg bg-zamrud-500 text-white py-2 text-[12px] font-bold hover:bg-zamrud-700">+ Tambah ke Bank Soal</button>
+          </section>
+
+          <section class="rounded-xl bg-surface-lowest border border-outline-variant p-4 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-semibold text-[15px]">Rekap Nilai Siswa</h3>
+              <button type="button" onclick="clearScores()" class="text-[11px] font-bold text-error hover:underline">Reset Rekap</button>
+            </div>
+            <div id="guru-scores-list" class="flex flex-col gap-2 text-[12px]"></div>
+          </section>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- ─── Bottom Navigation ─── -->
+    <nav aria-label="Navigasi utama" class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-surface-lowest border-t border-outline-variant">
+      <div class="px-1.5 py-1.5 grid grid-cols-5 gap-0.5">
+        <button type="button" onclick="navigateTo('beranda')" data-nav="beranda" class="nav-item active flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg">
+          <span class="material-symbols-outlined text-[21px] icon-fill">home</span>
+          <span class="text-[10px] font-bold">Beranda</span>
+        </button>
+        <button type="button" onclick="navigateTo('kalkulator')" data-nav="kalkulator" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg">
+          <span class="material-symbols-outlined text-[21px]">calculate</span>
+          <span class="text-[10px] font-bold">Kalkulator</span>
+        </button>
+        <button type="button" onclick="navigateTo('fiber')" data-nav="fiber" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg">
+          <span class="material-symbols-outlined text-[21px]">cable</span>
+          <span class="text-[10px] font-bold">Fiber &amp; CLI</span>
+        </button>
+        <button type="button" onclick="navigateTo('kuis')" data-nav="kuis" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg">
+          <span class="material-symbols-outlined text-[21px]">quiz</span>
+          <span class="text-[10px] font-bold">Kuis</span>
+        </button>
+        <button type="button" onclick="navigateTo('portal')" data-nav="portal" class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg">
+          <span class="material-symbols-outlined text-[21px]">school</span>
+          <span class="text-[10px] font-bold">Siswa/Guru</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <div id="toast" class="toast">Tersalin!</div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    const STORAGE_PROFILE = 'netlab_mq_profile';
+    const STORAGE_JOBSHEET = 'netlab_mq_jobsheet';
+    const STORAGE_SCORES = 'netlab_mq_scores';
+    const STORAGE_CUSTOM_QS = 'netlab_mq_custom_qs';
+
+    const topbarConfig = {
+      beranda:    { title:'NetLab MQ',               sub:'SMK Miftahul Qulub • Fiber Optic & TKJ', icon:'hub',       back:false },
+      kalkulator: { title:'Kalkulator Lab',          sub:'Link Budget FO & Subnetting IPv4',     icon:'calculate', back:true  },
+      fiber:      { title:'Fiber Optic & CLI',       sub:'Perangkat, Warna Core & Konfigurasi',  icon:'cable',     back:true  },
+      kuis:       { title:'Kuis Evaluasi UKK',       sub:'Bank Soal TKJ & Fiber Optic',          icon:'quiz',      back:true  },
+      portal:     { title:'Portal Siswa & Guru',     sub:'Progres Praktikum & Manajemen Soal',   icon:'school',    back:true  },
+    };
+
+    window.navigateTo = function(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + page);
+      if (target) target.classList.add('active');
+
+      const cfg = topbarConfig[page];
+      document.getElementById('topbar-title').textContent = cfg.title;
+      document.getElementById('topbar-subtitle').textContent = cfg.sub;
+      document.getElementById('topbar-icon').querySelector('.material-symbols-outlined').textContent = cfg.icon;
+      const backBtn = document.getElementById('btn-back');
+      backBtn.classList.toggle('hidden', !cfg.back);
+      backBtn.classList.toggle('flex', cfg.back);
+
+      document.querySelectorAll('[data-nav]').forEach(n => {
+        const isActive = n.dataset.nav === page;
+        n.classList.toggle('active', isActive);
+        const icon = n.querySelector('.material-symbols-outlined');
+        icon.classList.toggle('icon-fill', isActive);
+      });
+      window.scrollTo({ top:0, behavior:'smooth' });
+    };
+
+    window.openCalcTab = function(tab) {
+      navigateTo('kalkulator');
+      document.querySelectorAll('.calc-tab').forEach(t => {
+        const a = t.dataset.calctab === tab;
+        t.className = a
+          ? 'calc-tab rounded-lg py-2 font-display font-semibold text-[12px] bg-zamrud-500 text-white transition-colors'
+          : 'calc-tab rounded-lg py-2 font-display font-semibold text-[12px] text-on-surface-variant hover:bg-surface-low transition-colors';
+      });
+      document.getElementById('calc-panel-fo').classList.toggle('hidden', tab !== 'fo');
+      document.getElementById('calc-panel-fo').classList.toggle('flex', tab === 'fo');
+      document.getElementById('calc-panel-ip').classList.toggle('hidden', tab !== 'ip');
+      document.getElementById('calc-panel-ip').classList.toggle('flex', tab === 'ip');
+    };
+
+    window.openFiberTab = function(tab) {
+      navigateTo('fiber');
+      document.querySelectorAll('.fiber-tab').forEach(t => {
+        const a = t.dataset.fibertab === tab;
+        t.className = a
+          ? 'fiber-tab rounded-lg py-2 font-display font-semibold text-[11px] bg-zamrud-500 text-white'
+          : 'fiber-tab rounded-lg py-2 font-display font-semibold text-[11px] text-on-surface-variant';
+      });
+      ['katalog','warna','cli'].forEach(p => {
+        const el = document.getElementById('fiber-panel-' + p);
+        el.classList.toggle('hidden', p !== tab);
+        el.classList.toggle('flex', p === tab);
+      });
+    };
+
+    window.openPortalTab = function(tab) {
+      navigateTo('portal');
+      document.querySelectorAll('.portal-tab').forEach(t => {
+        const a = t.dataset.portaltab === tab;
+        t.className = a
+          ? 'portal-tab rounded-lg py-2 font-display font-semibold text-[12px] bg-zamrud-500 text-white'
+          : 'portal-tab rounded-lg py-2 font-display font-semibold text-[12px] text-on-surface-variant';
+      });
+      document.getElementById('portal-panel-siswa').classList.toggle('hidden', tab !== 'siswa');
+      document.getElementById('portal-panel-siswa').classList.toggle('flex', tab === 'siswa');
+      document.getElementById('portal-panel-guru').classList.toggle('hidden', tab !== 'guru');
+      document.getElementById('portal-panel-guru').classList.toggle('flex', tab === 'guru');
+      document.getElementById('role-pill-text').textContent = tab === 'guru' ? 'Guru' : 'Siswa';
+      renderPortalData();
+    };
+
+    window.filterModules = function(f) {
+      document.querySelectorAll('.mod-filter').forEach(b => {
+        b.classList.toggle('chip-active', b.dataset.f === f);
+        b.classList.toggle('chip-inactive', b.dataset.f !== f);
+      });
+      let count = 0;
+      document.querySelectorAll('.mod-card').forEach(c => {
+        const kelas = c.dataset.kelas || '';
+        const show = f === 'all' || kelas.split(' ').includes(f);
+        c.classList.toggle('hidden', !show);
+        if (show) count++;
+      });
+      document.getElementById('mod-count').textContent = count + ' Modul';
+    };
+
+    window.filterDevices = function(f) {
+      document.querySelectorAll('.dev-filter').forEach(b => {
+        b.classList.toggle('chip-active', b.dataset.f === f);
+        b.classList.toggle('chip-inactive', b.dataset.f !== f);
+      });
+      let count = 0;
+      document.querySelectorAll('.dev-card').forEach(c => {
+        const show = f === 'all' || c.dataset.cat === f;
+        c.classList.toggle('hidden', !show);
+        if (show) count++;
+      });
+      document.getElementById('dev-count').textContent = count + ' Unit';
+    };
+
+    window.switchVendor = function(vendor) {
+      document.querySelectorAll('.vendor-tab').forEach(t => {
+        const isActive = t.dataset.v === vendor;
+        t.className = isActive
+          ? 'vendor-tab rounded-lg py-2 font-display font-semibold text-[11px] bg-zamrud-500 text-white'
+          : 'vendor-tab rounded-lg py-2 font-display font-semibold text-[11px] text-on-surface-variant';
+      });
+      ['olt','mikrotik','cisco'].forEach(v => {
+        document.getElementById('cli-' + v).classList.toggle('hidden', v !== vendor);
+        document.getElementById('cli-' + v).classList.toggle('flex', v === vendor);
+      });
+    };
+
+    window.copyCode = function(btn) {
+      const card = btn.closest('article');
+      const code = card ? card.querySelector('code') : null;
+      if (code && navigator.clipboard) navigator.clipboard.writeText(code.textContent.trim()).catch(() => {});
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (icon) { icon.textContent = 'check'; setTimeout(() => { icon.textContent = 'content_copy'; }, 1200); }
+      showToast('Perintah disalin!');
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1600);
+    }
+
+    const fiberColors = [
+      { no:1, name:'Biru', bg:'#1D4ED8', fg:'#FFF' },
+      { no:2, name:'Oranye', bg:'#EA580C', fg:'#FFF' },
+      { no:3, name:'Hijau', bg:'#15803D', fg:'#FFF' },
+      { no:4, name:'Coklat', bg:'#78350F', fg:'#FFF' },
+      { no:5, name:'Abu-abu', bg:'#6B7280', fg:'#FFF' },
+      { no:6, name:'Putih', bg:'#FFFFFF', fg:'#181C1B', border:'#BEC9C5' },
+      { no:7, name:'Merah', bg:'#DC2626', fg:'#FFF' },
+      { no:8, name:'Hitam', bg:'#18181B', fg:'#FFF' },
+      { no:9, name:'Kuning', bg:'#EAB308', fg:'#181C1B' },
+      { no:10, name:'Ungu', bg:'#7E22CE', fg:'#FFF' },
+      { no:11, name:'Pink', bg:'#EC4899', fg:'#FFF' },
+      { no:12, name:'Tosca (Aqua)', bg:'#06B6D4', fg:'#181C1B' },
+    ];
+    const fcGrid = document.getElementById('fiber-colors-grid');
+    fiberColors.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'rounded-lg bg-surface-low p-2 flex items-center gap-2 text-[12px]';
+      div.innerHTML = `<span style="background:${c.bg};color:${c.fg};${c.border?'border:1px solid '+c.border+';':''}" class="w-6 h-6 rounded-full flex items-center justify-center font-mono text-[11px] font-bold shrink-0">${c.no}</span><span class="font-bold">${c.name}</span>`;
+      fcGrid.appendChild(div);
+    });
+
+    function calcFO() {
+      const tx = parseFloat(document.getElementById('fo-tx').value) || 0;
+      const lossPerKm = parseFloat(document.getElementById('fo-wave').value) || 0.25;
+      const dist = Math.max(0, parseFloat(document.getElementById('fo-dist').value) || 0);
+      const splitter = parseFloat(document.getElementById('fo-splitter').value) || 0;
+      const splices = Math.max(0, parseInt(document.getElementById('fo-splice').value) || 0);
+      const conns = Math.max(0, parseInt(document.getElementById('fo-conn').value) || 0);
+
+      const totalLoss = (dist * lossPerKm) + splitter + (splices * 0.1) + (conns * 0.5);
+      const rx = tx - totalLoss;
+
+      document.getElementById('fo-total-loss').textContent = totalLoss.toFixed(2) + ' dB';
+      document.getElementById('fo-rx-power').textContent = rx.toFixed(2) + ' dBm';
+
+      const badge = document.getElementById('fo-status-badge');
+      const advice = document.getElementById('fo-advice');
+      const rxEl = document.getElementById('fo-rx-power');
+
+      if (rx >= -24 && rx <= -8) {
+        badge.textContent = 'Optimal';
+        badge.className = 'rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 text-[11px] font-bold';
+        rxEl.className = 'font-mono text-[18px] font-bold text-zamrud-500 tabular-nums';
+        advice.className = 'rounded-lg bg-success-container text-on-success-container p-3 text-[12px]';
+        advice.textContent = '✅ Sinyal optik sangat baik (-8 s/d -24 dBm) dan aman untuk operasional FTTH/ONT.';
+      } else if (rx > -8) {
+        badge.textContent = 'Terlalu Tinggi';
+        badge.className = 'rounded-full bg-warning-container text-on-warning-container px-2.5 py-0.5 text-[11px] font-bold';
+        rxEl.className = 'font-mono text-[18px] font-bold text-warning tabular-nums';
+        advice.className = 'rounded-lg bg-warning-container text-on-warning-container p-3 text-[12px]';
+        advice.textContent = '⚠️ Daya Rx > -8 dBm dapat membuat optik ONT jenuh/rusak. Tambahkan attenuator.';
+      } else if (rx >= -27) {
+        badge.textContent = 'Kritis / Margin Tipis';
+        badge.className = 'rounded-full bg-warning-container text-on-warning-container px-2.5 py-0.5 text-[11px] font-bold';
+        rxEl.className = 'font-mono text-[18px] font-bold text-warning tabular-nums';
+        advice.className = 'rounded-lg bg-warning-container text-on-warning-container p-3 text-[12px]';
+        advice.textContent = '⚠️ Sinyal mendekati batas ambang ONT (-24 s/d -27 dBm). Periksa sambungan splice & konektor.';
+      } else {
+        badge.textContent = 'LOS / Terputus';
+        badge.className = 'rounded-full bg-error-container text-error-on-container px-2.5 py-0.5 text-[11px] font-bold';
+        rxEl.className = 'font-mono text-[18px] font-bold text-error tabular-nums';
+        advice.className = 'rounded-lg bg-error-container text-error-on-container p-3 text-[12px]';
+        advice.textContent = '❌ Daya Rx < -27 dBm! ONT kemungkinan besar mengalami LOS (Loss of Signal). Kurangi rasio splitter atau perbaiki redaman.';
+      }
+    }
+    ['fo-tx','fo-wave','fo-dist','fo-splitter','fo-splice','fo-conn'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcFO);
+      document.getElementById(id).addEventListener('change', calcFO);
+    });
+    window.presetFO = function(type) {
+      if (type === 'lab') {
+        document.getElementById('fo-tx').value = 4;
+        document.getElementById('fo-dist').value = 0.5;
+        document.getElementById('fo-splitter').value = '10.5';
+        document.getElementById('fo-splice').value = 2;
+        document.getElementById('fo-conn').value = 4;
+      } else if (type === 'ftth') {
+        document.getElementById('fo-tx').value = 5;
+        document.getElementById('fo-dist').value = 3.2;
+        document.getElementById('fo-splitter').value = '13.8';
+        document.getElementById('fo-splice').value = 6;
+        document.getElementById('fo-conn').value = 4;
+      } else {
+        document.getElementById('fo-tx').value = 5;
+        document.getElementById('fo-dist').value = 12;
+        document.getElementById('fo-splitter').value = '17.2';
+        document.getElementById('fo-splice').value = 10;
+        document.getElementById('fo-conn').value = 6;
+      }
+      calcFO();
+    };
+    calcFO();
+
+    (function() {
+      const ipInput = document.getElementById('ip-input');
+      const cidrSelect = document.getElementById('cidr-select');
+      const ipError = document.getElementById('ip-error');
+      const chips = document.querySelectorAll('.cidr-chip');
+      for (let i = 8; i <= 30; i++) {
+        const opt = document.createElement('option');
+        opt.value = i; opt.textContent = '/' + i;
+        if (i === 26) opt.selected = true;
+        cidrSelect.appendChild(opt);
+      }
+      const intToIp = n => [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+      function parseIp(str) {
+        const parts = str.trim().split('.');
+        if (parts.length !== 4) return null;
+        let ip = 0;
+        for (let i = 0; i < 4; i++) {
+          if (!/^\d+$/.test(parts[i])) return null;
+          const o = Number(parts[i]);
+          if (o < 0 || o > 255) return null;
+          ip = ((ip << 8) | o) >>> 0;
+        }
+        return ip;
+      }
+      function calculate() {
+        const ipNum = parseIp(ipInput.value);
+        if (ipNum === null) { ipError.classList.remove('hidden'); return; }
+        ipError.classList.add('hidden');
+        const cidr = Number(cidrSelect.value);
+        const mask = (~0 << (32-cidr)) >>> 0;
+        const network = (ipNum & mask) >>> 0;
+        const broadcast = (network | (~mask >>> 0)) >>> 0;
+        const hostCount = Math.pow(2, 32-cidr) - 2;
+        document.getElementById('res-summary').textContent = ipInput.value.trim() + '/' + cidr;
+        document.getElementById('res-mask').textContent = intToIp(mask);
+        document.getElementById('res-network').textContent = intToIp(network);
+        document.getElementById('res-broadcast').textContent = intToIp(broadcast);
+        document.getElementById('res-range').textContent = intToIp((network+1)>>>0) + ' – ' + intToIp((broadcast-1)>>>0);
+        const hostText = hostCount.toLocaleString('id-ID') + ' Host';
+        document.getElementById('res-hosts').textContent = hostText;
+        document.getElementById('res-hosts-badge').textContent = hostText;
+        chips.forEach(c => {
+          const m = c.dataset.cidr === String(cidr);
+          c.classList.toggle('chip-active', m);
+          c.classList.toggle('chip-inactive', !m);
+        });
+      }
+      chips.forEach(c => c.addEventListener('click', () => { cidrSelect.value = c.dataset.cidr; calculate(); }));
+      cidrSelect.addEventListener('change', calculate);
+      document.getElementById('calc-btn').addEventListener('click', calculate);
+      document.getElementById('reset-btn').addEventListener('click', () => { ipInput.value = '192.168.10.15'; cidrSelect.value = '26'; calculate(); });
+    })();
+
+    const baseQuestions = [
+      { topic:'Fiber Optic', text:'Perangkat aktif di sisi pelanggan pada jaringan fiber optik FTTH disebut?', options:['OLT (Optical Line Terminal)','ONT / ONU','ODP','Patch Panel'], answer:1, explain:'ONT berada di sisi pelanggan, sedangkan OLT berada di sisi sentral ISP.' },
+      { topic:'Fiber Optic', text:'Urutan warna core ke-1, ke-2, dan ke-3 pada standar kabel fiber optik TIA-598-C adalah?', options:['Merah, Kuning, Hijau','Biru, Oranye, Hijau','Hijau, Biru, Putih','Oranye, Biru, Coklat'], answer:1, explain:'Urutan standar 12 warna core FO: 1. Biru, 2. Oranye, 3. Hijau, 4. Coklat, dst.' },
+      { topic:'Fiber Optic', text:'Alat ukur yang digunakan untuk melihat jarak titik putus kabel fiber optik beserta grafiknya adalah?', options:['OPM','VFL','OTDR','Fusion Splicer'], answer:2, explain:'OTDR (Optical Time Domain Reflectometer) memetakan redaman dan lokasi putus sepanjang kabel.' },
+      { topic:'Fiber Optic', text:'Rentang daya terima (Rx Power) optik yang aman dan optimal pada ONT GPON adalah?', options:['+5 dBm s/d 0 dBm','-8 dBm s/d -24 dBm','-30 dBm s/d -40 dBm','0 dBm s/d -5 dBm'], answer:1, explain:'Sensitivitas normal ONT GPON berada di rentang -8 dBm hingga -24 dBm (maksimal batas -27 dBm).' },
+      { topic:'Fiber Optic', text:'Konektor fiber optik berwarna HIJAU dengan ujung miring 8 derajat untuk meminimalkan pantulan balik adalah?', options:['SC-UPC','LC-UPC','SC-APC','ST-MM'], answer:2, explain:'SC-APC (Angled Physical Contact) berwarna hijau dengan sudut 8°, standar untuk jaringan FTTH/GPON.' },
+      { topic:'Fiber Optic', text:'Perkiraan redaman (insertion loss) dari passive splitter rasio 1:8 adalah sekitar?', options:['3.5 dB','7.2 dB','10.5 dB','17.2 dB'], answer:2, explain:'Splitter 1:8 memiliki redaman tipikal ~10.5 dB.' },
+      { topic:'Fiber Optic', text:'Alat yang digunakan untuk memotong inti kaca fiber optik secara rata (90°) sebelum disambung adalah?', options:['Stripper','Cleaver','Splicer','Crimping Tool'], answer:1, explain:'Fiber Cleaver memotong core kaca secara presisi sebelum dimasukkan ke Fusion Splicer.' },
+      { topic:'Fiber Optic', text:'Jika Tx OLT adalah +4 dBm dan total redaman jaringan adalah 16 dB, berapakah Rx Power di ONT?', options:['-12 dBm','-20 dBm','+20 dBm','-16 dBm'], answer:0, explain:'Rx Power = Tx - Total Loss = +4 - 16 = -12 dBm.' },
+      { topic:'Fiber Optic', text:'Perintah CLI pada OLT ZTE untuk mengecek redaman sinyal optik ONT adalah?', options:['show pon power attenuation','/interface print','show vlan brief','ping 8.8.8.8'], answer:0, explain:'"show pon power attenuation" menampilkan nilai Rx/Tx OLT dan ONT.' },
+      { topic:'Fiber Optic', text:'Senter laser berwarna merah untuk mendeteksi kabel putus atau tekukan (bending) jarak dekat disebut?', options:['OPM','OLS','VFL (Visual Fault Locator)','OTDR'], answer:2, explain:'VFL memancarkan laser merah tampak (650nm) untuk mengecek kebocoran cahaya jarak dekat.' },
+      { topic:'Subnetting IPv4', text:'Berapa jumlah host valid yang tersedia pada jaringan dengan prefix /26?', options:['30 Host','62 Host','126 Host','254 Host'], answer:1, explain:'Prefix /26 menyisakan 6 bit host: 2⁶ - 2 = 62 host valid.' },
+      { topic:'Subnetting IPv4', text:'Subnet mask desimal untuk prefix CIDR /28 adalah?', options:['255.255.255.192','255.255.255.224','255.255.255.240','255.255.255.248'], answer:2, explain:'Prefix /28: 128+64+32+16 = 240 → 255.255.255.240.' },
+      { topic:'Subnetting IPv4', text:'Alamat broadcast untuk jaringan 172.16.10.0/25 adalah?', options:['172.16.10.63','172.16.10.127','172.16.10.255','172.16.10.128'], answer:1, explain:'/25 subnet pertama: 172.16.10.0 – 172.16.10.127, broadcast = .127.' },
+      { topic:'Subnetting IPv4', text:'Jika sebuah jaringan menggunakan prefix /30, berapa host valid yang tersedia?', options:['1 Host','2 Host','4 Host','6 Host'], answer:1, explain:'/30: 2² - 2 = 2 host valid (link point-to-point).' },
+      { topic:'Subnetting IPv4', text:'Network address untuk IP 10.20.30.45/16 adalah?', options:['10.20.0.0','10.0.0.0','10.20.30.0','10.20.255.255'], answer:0, explain:'/16 artinya 2 oktet pertama network → 10.20.0.0.' },
+      { topic:'MikroTik RouterOS', text:'Perintah MikroTik untuk membatasi bandwidth target 192.168.10.0/24 menggunakan menu apa?', options:['/ip firewall nat','/queue simple','/interface bridge','/routing ospf'], answer:1, explain:'Simple Queue (/queue simple) digunakan untuk limitasi bandwidth.' },
+      { topic:'MikroTik RouterOS', text:'Perintah MikroTik untuk mengaktifkan NAT masquerade pada interface WAN (ether1) adalah?', options:['/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade','/ip route add gateway=ether1','/queue simple add target=ether1','/interface set ether1 nat=on'], answer:0, explain:'NAT masquerade via /ip firewall nat chain=srcnat action=masquerade.' },
+      { topic:'Cisco IOS VLAN', text:'Mode port switch Cisco agar hanya meneruskan satu VLAN ke PC klien adalah?', options:['switchport mode trunk','switchport mode access','switchport mode dynamic','no shutdown'], answer:1, explain:'Port ke PC dikonfigurasi sebagai switchport mode access.' },
+      { topic:'Cisco IOS VLAN', text:'Perintah "show vlan brief" pada switch Cisco digunakan untuk?', options:['Menambahkan VLAN baru','Menampilkan ringkasan semua VLAN','Menghapus VLAN','Mengkonfigurasi trunk'], answer:1, explain:'Menampilkan daftar ringkas semua VLAN, nama, dan port anggotanya.' },
+      { topic:'MikroTik RouterOS', text:'Perintah untuk membuat static route ke 10.10.20.0/24 via gateway 192.168.1.2 adalah?', options:['/ip route add dst-address=10.10.20.0/24 gateway=192.168.1.2','/ip address add address=10.10.20.0/24 interface=ether1','/routing ospf add network=10.10.20.0/24','/ip firewall nat add target=10.10.20.0/24'], answer:0, explain:'/ip route add dst-address=<tujuan> gateway=<ip_gateway>.' },
+    ];
+
+    function getAllQuestions() {
+      const custom = JSON.parse(localStorage.getItem(STORAGE_CUSTOM_QS) || '[]');
+      return [...baseQuestions, ...custom];
+    }
+
+    let quizFilter = 'all';
+    let activeQuestions = getAllQuestions();
+    let qCur = 0, qScore = 0, qCorrect = 0, qAnswered = false;
+    const letters = ['A','B','C','D'];
+
+    window.setQuizFilter = function(f) {
+      quizFilter = f;
+      document.querySelectorAll('.q-filter').forEach(b => {
+        b.classList.toggle('chip-active', b.dataset.qf === f);
+        b.classList.toggle('chip-inactive', b.dataset.qf !== f);
+      });
+      const all = getAllQuestions();
+      if (f === 'all') activeQuestions = all;
+      else if (f === 'CLI') activeQuestions = all.filter(q => q.topic.includes('MikroTik') || q.topic.includes('Cisco'));
+      else activeQuestions = all.filter(q => q.topic === f);
+
+      qCur = 0; qScore = 0; qCorrect = 0;
+      document.getElementById('q-score-badge').textContent = 'Skor: 0';
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-card').classList.remove('hidden');
+      document.getElementById('quiz-header').classList.remove('hidden');
+      renderQuiz();
+    };
+
+    function renderQuiz() {
+      if (!activeQuestions.length) return;
+      qAnswered = false;
+      const q = activeQuestions[qCur];
+      document.getElementById('q-counter').textContent = `Soal ${qCur + 1} dari ${activeQuestions.length}`;
+      document.getElementById('q-topic').textContent = q.topic;
+      document.getElementById('q-progress').style.width = (((qCur + 1) / activeQuestions.length) * 100) + '%';
+      document.getElementById('q-text').textContent = q.text;
+      document.getElementById('q-feedback').classList.add('hidden');
+
+      const nextBtn = document.getElementById('q-next-btn');
+      nextBtn.disabled = true;
+      nextBtn.className = 'w-full rounded-lg bg-surface-high text-on-surface-variant py-2.5 text-[13px] font-bold cursor-not-allowed transition-colors';
+      nextBtn.textContent = 'Pilih Jawaban Dahulu';
+
+      const optList = document.getElementById('q-options');
+      optList.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-option w-full text-left rounded-lg bg-surface-low border border-outline-variant p-3 flex items-center gap-3 text-[13px]';
+        btn.innerHTML = `<span class="w-7 h-7 rounded-full bg-surface-lowest border border-outline-variant flex items-center justify-center font-bold text-[12px] shrink-0">${letters[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => selectQuizOpt(idx));
+        optList.appendChild(btn);
+      });
+    }
+
+    function selectQuizOpt(idx) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const q = activeQuestions[qCur];
+      const ok = idx === q.answer;
+      if (ok) qCorrect++;
+      qScore = Math.round((qCorrect / activeQuestions.length) * 100);
+      document.getElementById('q-score-badge').textContent = 'Skor: ' + qScore;
+
+      document.querySelectorAll('#q-options .quiz-option').forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.answer) b.className = 'quiz-option w-full text-left rounded-lg bg-success-container border-2 border-success p-3 flex items-center gap-3 text-[13px]';
+        else if (i === idx && !ok) b.className = 'quiz-option w-full text-left rounded-lg bg-error-container border-2 border-error p-3 flex items-center gap-3 text-[13px]';
+      });
+
+      const fb = document.getElementById('q-feedback');
+      fb.classList.remove('hidden');
+      fb.className = ok
+        ? 'rounded-lg bg-success-container text-on-success-container p-3 flex flex-col gap-1'
+        : 'rounded-lg bg-error-container text-error-on-container p-3 flex flex-col gap-1';
+      document.getElementById('q-fb-title').textContent = ok ? '✅ Jawaban Benar!' : '❌ Belum Tepat';
+      document.getElementById('q-fb-detail').textContent = q.explain;
+
+      const nextBtn = document.getElementById('q-next-btn');
+      nextBtn.disabled = false;
+      nextBtn.className = 'w-full rounded-lg bg-zamrud-500 text-white py-2.5 text-[13px] font-bold hover:bg-zamrud-700 transition-colors';
+      nextBtn.textContent = qCur === activeQuestions.length - 1 ? 'Lihat Hasil Kuis' : 'Soal Berikutnya →';
+    }
+
+    document.getElementById('q-next-btn').addEventListener('click', () => {
+      if (!qAnswered) return;
+      if (qCur < activeQuestions.length - 1) {
+        qCur++;
+        renderQuiz();
+      } else {
+        document.getElementById('quiz-card').classList.add('hidden');
+        document.getElementById('quiz-header').classList.add('hidden');
+        document.getElementById('quiz-result').classList.remove('hidden');
+        document.getElementById('q-final-score').textContent = qScore;
+        document.getElementById('q-final-correct').textContent = `${qCorrect} / ${activeQuestions.length}`;
+        const rb = document.getElementById('q-result-badge');
+        rb.textContent = qScore >= 70 ? 'Lulus UKK ✓' : 'Perlu Latihan';
+        rb.className = qScore >= 70
+          ? 'rounded-full bg-success-container text-on-success-container px-2.5 py-0.5 text-[11px] font-bold'
+          : 'rounded-full bg-error-container text-error-on-container px-2.5 py-0.5 text-[11px] font-bold';
+
+        const prof = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{"nama":"Siswa TKJ","kelas":"XII TKJ"}');
+        const scores = JSON.parse(localStorage.getItem(STORAGE_SCORES) || '[]');
+        scores.unshift({
+          nama: prof.nama || 'Siswa TKJ',
+          kelas: prof.kelas || 'XII TKJ',
+          topik: quizFilter === 'all' ? 'Semua Topik' : quizFilter,
+          skor: qScore,
+          benar: `${qCorrect}/${activeQuestions.length}`,
+          waktu: new Date().toLocaleDateString('id-ID')
+        });
+        localStorage.setItem(STORAGE_SCORES, JSON.stringify(scores.slice(0, 30)));
+        renderPortalData();
+      }
+    });
+
+    document.getElementById('q-retry-btn').addEventListener('click', () => window.setQuizFilter(quizFilter));
+
+    const defaultJobsheets = [
+      { id:'j1', title:'1. Pengupasan & Splicing Core Fiber Optic', desc:'Gunakan Stripper, Cleaver, dan Fusion Splicer (loss < 0.1 dB)' },
+      { id:'j2', title:'2. Pengukuran Redaman dengan OPM & OLS', desc:'Ukur daya terima (dBm) pada patchcord & splitter 1:8' },
+      { id:'j3', title:'3. Terminasi ODP & Dropcore ke ONT', desc:'Pasang konektor SC-APC dan pastikan indikator PON hijau' },
+      { id:'j4', title:'4. Konfigurasi PPPoE & VLAN di MikroTik', desc:'Hubungkan ONT bridge ke Router MikroTik dan uji internet' },
+    ];
+
+    window.saveStudentProfile = function() {
+      const nama = document.getElementById('siswa-nama').value.trim() || 'Siswa TKJ';
+      const kelas = document.getElementById('siswa-kelas').value;
+      localStorage.setItem(STORAGE_PROFILE, JSON.stringify({ nama, kelas }));
+      showToast('Profil siswa disimpan!');
+    };
+
+    window.toggleJobsheet = function(id) {
+      const done = JSON.parse(localStorage.getItem(STORAGE_JOBSHEET) || '{}');
+      done[id] = !done[id];
+      localStorage.setItem(STORAGE_JOBSHEET, JSON.stringify(done));
+      renderPortalData();
+    };
+
+    window.addTeacherQuestion = function() {
+      const topic = document.getElementById('g-topic').value;
+      const text = document.getElementById('g-qtext').value.trim();
+      const opts = [0,1,2,3].map(i => document.getElementById('g-opt'+i).value.trim());
+      const answer = parseInt(document.getElementById('g-ans').value);
+      const explain = document.getElementById('g-exp').value.trim() || 'Ditambahkan oleh Guru Pembimbing.';
+
+      if (!text || opts.some(o => !o)) { showToast('Lengkapi pertanyaan & 4 pilihan!'); return; }
+
+      const custom = JSON.parse(localStorage.getItem(STORAGE_CUSTOM_QS) || '[]');
+      custom.push({ topic, text, options: opts, answer, explain });
+      localStorage.setItem(STORAGE_CUSTOM_QS, JSON.stringify(custom));
+
+      document.getElementById('g-qtext').value = '';
+      [0,1,2,3].forEach(i => document.getElementById('g-opt'+i).value = '');
+      document.getElementById('g-exp').value = '';
+      window.setQuizFilter(quizFilter);
+      renderPortalData();
+      showToast('Soal ditambahkan ke kuis!');
+    };
+
+    window.clearScores = function() {
+      localStorage.removeItem(STORAGE_SCORES);
+      renderPortalData();
+      showToast('Rekap nilai direset');
+    };
+
+    function renderPortalData() {
+      const prof = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{"nama":"","kelas":"XII TKJ"}');
+      if (prof.nama) document.getElementById('siswa-nama').value = prof.nama;
+      if (prof.kelas) document.getElementById('siswa-kelas').value = prof.kelas;
+
+      const doneMap = JSON.parse(localStorage.getItem(STORAGE_JOBSHEET) || '{}');
+      const jList = document.getElementById('jobsheet-list');
+      jList.innerHTML = '';
+      let doneCount = 0;
+      defaultJobsheets.forEach(j => {
+        const isDone = !!doneMap[j.id];
+        if (isDone) doneCount++;
+        const row = document.createElement('label');
+        row.className = 'rounded-lg bg-surface-low p-2.5 flex items-start gap-2.5 cursor-pointer hover:bg-surface-mid';
+        row.innerHTML = `<input type="checkbox" ${isDone?'checked':''} onchange="toggleJobsheet('${j.id}')" class="mt-0.5 rounded text-zamrud-500 focus:ring-zamrud-500"><div><div class="font-bold text-[12px] ${isDone?'line-through opacity-60':''}">${j.title}</div><div class="text-[11px] text-on-surface-variant">${j.desc}</div></div>`;
+        jList.appendChild(row);
+      });
+      document.getElementById('jobsheet-progress').textContent = `${doneCount}/${defaultJobsheets.length} Selesai`;
+
+      const scores = JSON.parse(localStorage.getItem(STORAGE_SCORES) || '[]');
+      const sHist = document.getElementById('siswa-history');
+      const gList = document.getElementById('guru-scores-list');
+      sHist.innerHTML = scores.length ? '' : '<p class="text-on-surface-variant text-[12px]">Belum ada riwayat kuis. Kerjakan kuis untuk melihat nilai.</p>';
+      gList.innerHTML = scores.length ? '' : '<p class="text-on-surface-variant text-[12px]">Belum ada data nilai siswa.</p>';
+
+      let totalSkor = 0;
+      scores.forEach(s => {
+        totalSkor += s.skor;
+        const itemHtml = `<div class="rounded-lg bg-surface-low p-2.5 flex items-center justify-between"><div><div class="font-bold">${s.nama} (${s.kelas})</div><div class="text-[11px] text-on-surface-variant">${s.topik} • ${s.waktu}</div></div><span class="rounded-full px-2.5 py-0.5 font-mono font-bold text-[11px] ${s.skor>=70?'bg-success-container text-on-success-container':'bg-error-container text-error-on-container'}">${s.skor}</span></div>`;
+        sHist.innerHTML += itemHtml;
+        gList.innerHTML += itemHtml;
+      });
+
+      const totalQ = getAllQuestions().length;
+      document.getElementById('beranda-quiz-badge').textContent = totalQ + ' Soal';
+      document.getElementById('guru-stat-soal').textContent = totalQ;
+      document.getElementById('guru-stat-nilai').textContent = scores.length;
+      document.getElementById('guru-stat-avg').textContent = scores.length ? Math.round(totalSkor / scores.length) : 0;
+    }
+
+    renderQuiz();
+    renderPortalData();
+  })();
+  </script>
+
+</body>
+</html>
